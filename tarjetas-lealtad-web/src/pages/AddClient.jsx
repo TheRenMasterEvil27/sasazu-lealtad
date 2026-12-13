@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useClientes } from '../context/ClientesContext'
 import AppHeader from '../components/AppHeader'
+import { avisarTarjetaCompleta } from '../utils/alertas'
 
 export default function AddClient() {
   const [nombre, setNombre] = useState('')
@@ -21,11 +22,12 @@ export default function AddClient() {
     setGuardando(true)
     setError(null)
     try {
-      await agregarCliente({
+      const creado = await agregarCliente({
         nombre,
         telefono,
         consumoInicial: Number(consumoInicial) || 0,
       })
+      if (creado.tarjetaCompleta) avisarTarjetaCompleta(creado) // por si el consumo inicial ya completa la tarjeta
       navigate('/clientes')
     } catch (err) {
       setError(err.message)

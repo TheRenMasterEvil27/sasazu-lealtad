@@ -1,7 +1,6 @@
 import { pool } from './db.js'
 import { hashToken } from './seguridad.js'
 
-// Middleware: deja pasar solo a quien trae una sesión válida (Authorization: Bearer <token>)
 export async function requerirSesion(req, res, next) {
   const m = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')
   if (!m) return res.status(401).json({ error: 'Inicia sesión para continuar' })

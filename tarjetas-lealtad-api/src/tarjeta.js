@@ -1,6 +1,6 @@
 import 'dotenv/config'
 
-const META_PREMIO = Number(process.env.META_PREMIO) || 500
+const META_PREMIO = Number(process.env.META_PREMIO) || 50
 const SELLOS_META = Number(process.env.SELLOS_META) || 10
 
 function iniciales(nombre) {

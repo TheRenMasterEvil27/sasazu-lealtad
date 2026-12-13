@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import AppHeader from '../components/AppHeader'
+import { avisarTarjetaCompleta } from '../utils/alertas'
 import RegistrarConsumoModal from '../components/RegistrarConsumoModal'
 import EditarClienteModal from '../components/EditarClienteModal'
 import CorregirConsumoModal from '../components/CorregirConsumoModal'
@@ -35,6 +36,12 @@ export default function ClientDetail() {
   }
 
   const cierre = () => setModal(null)
+
+  // Avisa solo en el momento en que la tarjeta pasa de incompleta a completa
+  function alActualizar(actualizado) {
+    if (!cliente.tarjetaCompleta && actualizado.tarjetaCompleta) avisarTarjetaCompleta(actualizado)
+    setCliente(actualizado)
+  }
 
   return (
     <div className="app-shell mx-auto d-flex flex-column">
@@ -91,7 +98,7 @@ export default function ClientDetail() {
             <small className="d-block mt-3 opacity-75">
               {cliente.tarjetaCompleta
                 ? 'Tarjeta completa: premio listo para canjear'
-                : `${cliente.sellosMeta - cliente.sellosAcumulados} sellos más para su hamburguesa gratis`}
+                : `${cliente.sellosMeta - cliente.sellosAcumulados} sellos más para su bebida gratis`}
             </small>
           </div>
         </div>
@@ -131,16 +138,16 @@ export default function ClientDetail() {
       </div>
 
       {modal?.tipo === 'consumo' && (
-        <RegistrarConsumoModal cliente={cliente} onActualizado={setCliente} onClose={cierre} />
+        <RegistrarConsumoModal cliente={cliente} onActualizado={alActualizar} onClose={cierre} />
       )}
       {modal?.tipo === 'editar' && (
-        <EditarClienteModal cliente={cliente} onActualizado={setCliente} onClose={cierre} />
+        <EditarClienteModal cliente={cliente} onActualizado={alActualizar} onClose={cierre} />
       )}
       {modal?.tipo === 'corregir' && (
         <CorregirConsumoModal
           cliente={cliente}
           consumo={modal.consumo}
-          onActualizado={setCliente}
+          onActualizado={alActualizar}
           onClose={cierre}
         />
       )}

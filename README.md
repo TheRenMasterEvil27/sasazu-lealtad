@@ -1,6 +1,6 @@
 # Sasazu – Tarjetas de Lealtad
 
-Sistema de tarjetas de lealtad digitales para **Sasazu Burger & Beer**: registro de clientes, historial de consumos y sellos acumulados hacia una hamburguesa gratis.
+Sistema de tarjetas de lealtad digitales para **Sasazu Burger & Beer**: registro de clientes, historial de consumos y sellos acumulados hacia una bebida gratis.
 
 Proyecto de residencia profesional.
 
