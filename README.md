@@ -25,6 +25,7 @@ Desde la carpeta `tarjetas-lealtad-api`, ejecuta en MySQL:
 ```sql
 SOURCE db/schema.sql;
 SOURCE db/auth.sql;   -- usuarios y sesiones del login
+SOURCE db/canjes.sql; -- premios cobrados
 SOURCE db/seed.sql;   -- datos de ejemplo (opcional)
 ```
 
@@ -48,7 +49,7 @@ npm run usuario -- ana "Ana Torres"
 
 El usuario va en minúsculas, de 3 a 30 caracteres (letras, números, `.`, `-`, `_`). El nombre entre comillas es el que se muestra en la app (opcional).
 
-Variables de `.env`: `PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, las reglas de la tarjeta `META_PREMIO` (monto por sello) y `SELLOS_META` (sellos para el premio), y `SESION_DIAS` (duración de la sesión, 7 por defecto). En producción también `CORS_ORIGIN` (dominio de la web) y `TRUST_PROXY=1` si hay un proxy delante.
+Variables de `.env`: `PORT`, `DB_HOST`, `DB_PORT`, `DB_SSL` (`true` para bases en la nube), `DB_USER`, `DB_PASSWORD`, `DB_NAME`, las reglas de la tarjeta `META_PREMIO` (monto por sello) y `SELLOS_META` (sellos para el premio), y `SESION_DIAS` (duración de la sesión, 7 por defecto). En producción también `CORS_ORIGIN` (dominio de la web) y `TRUST_PROXY=1` si hay un proxy delante.
 
 ### 3. Web
 
@@ -81,6 +82,17 @@ Todo `/api/clientes` exige sesión (`Authorization: Bearer <token>`).
 - `PUT /api/clientes/:id` – editar cliente
 - `POST /api/clientes/:id/consumos` – registrar consumo
 - `PUT` / `DELETE /api/clientes/:id/consumos/:consumoId` – corregir o eliminar un consumo
+- `POST /api/clientes/:id/canjes` – cobrar el premio de una tarjeta completa
+
+## Cómo funcionan los sellos
+
+Cada `META_PREMIO` pesos de consumo = 1 sello; con `SELLOS_META` sellos la tarjeta se completa. Al **cobrar** el premio se descuenta el costo de la tarjeta (sellos × monto por sello) del acumulado y **se conserva lo que el cliente haya gastado de más**. Los sellos se calculan siempre desde el historial, no se guardan aparte.
+
+## Publicación gratuita (resumen)
+
+- **Base de datos:** TiDB Cloud Starter (compatible con MySQL). Las tablas se crean con `node scripts/aplicar-sql.js db/schema.sql` (y luego `auth.sql` y `canjes.sql`) usando variables de entorno `DB_HOST`, `DB_PORT=4000`, `DB_USER`, `DB_PASSWORD`, `DB_SSL=true`.
+- **API:** Render, Web Service (carpeta `tarjetas-lealtad-api`, build `npm install`, start `npm start`) con las variables del `.env.example` más `CORS_ORIGIN` y `TRUST_PROXY=1`.
+- **Web:** Render, Static Site (carpeta `tarjetas-lealtad-web`, build `npm install && npm run build`, publicar `dist`) con `VITE_API_URL=https://TU-API.onrender.com/api` y una regla Rewrite `/*` → `/index.html`.
 
 ## Notas
 

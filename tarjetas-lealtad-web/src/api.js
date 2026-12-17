@@ -49,6 +49,10 @@ function normalizar(c) {
       ...m,
       fecha: formato(m.fecha, { day: '2-digit', month: 'short', year: 'numeric' }),
     })),
+    canjes: c.canjes?.map((m) => ({
+      ...m,
+      fecha: formato(m.fecha, { day: '2-digit', month: 'short', year: 'numeric' }),
+    })),
   }
 }
 
@@ -87,4 +91,6 @@ export const api = {
     pedir(`/clientes/${id}/consumos/${consumoId}`, { method: 'PUT', body: cuerpo({ monto }) }).then(normalizar),
   eliminarConsumo: (id, consumoId) =>
     pedir(`/clientes/${id}/consumos/${consumoId}`, { method: 'DELETE' }).then(normalizar),
+  cobrarPremio: (id) =>
+    pedir(`/clientes/${id}/canjes`, { method: 'POST', body: cuerpo({}) }).then(normalizar),
 }

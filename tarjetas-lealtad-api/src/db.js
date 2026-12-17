@@ -1,11 +1,10 @@
-import 'dotenv/config'
 import mysql from 'mysql2/promise'
+import { opcionesConexion } from './conexion.js'
 
 export const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
+  ...opcionesConexion,
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
+  enableKeepAlive: true, // evita que el servicio de la nube cierre conexiones inactivas sin avisar
 })

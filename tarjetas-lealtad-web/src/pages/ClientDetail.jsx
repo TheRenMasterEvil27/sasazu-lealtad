@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import AppHeader from '../components/AppHeader'
-import { avisarTarjetaCompleta } from '../utils/alertas'
+import { useClientes } from '../context/ClientesContext'
+import { avisarTarjetaCompleta, avisarCobrado, avisarError, confirmarCobro } from '../utils/alertas'
 import RegistrarConsumoModal from '../components/RegistrarConsumoModal'
 import EditarClienteModal from '../components/EditarClienteModal'
 import CorregirConsumoModal from '../components/CorregirConsumoModal'
@@ -12,6 +13,8 @@ export default function ClientDetail() {
   const navigate = useNavigate()
   const [cliente, setCliente] = useState(null)
   const [error, setError] = useState(null)
+  const [cobrando, setCobrando] = useState(false)
+  const { cobrarPremio } = useClientes()
   // null | { tipo: 'consumo' } | { tipo: 'editar' } | { tipo: 'corregir', consumo }
   const [modal, setModal] = useState(null)
 
@@ -36,6 +39,20 @@ export default function ClientDetail() {
   }
 
   const cierre = () => setModal(null)
+
+  async function cobrar() {
+    if (!(await confirmarCobro(cliente))) return
+    setCobrando(true)
+    try {
+      const actualizado = await cobrarPremio(cliente.id)
+      setCliente(actualizado)
+      avisarCobrado(actualizado)
+    } catch (e) {
+      avisarError(e.message)
+    } finally {
+      setCobrando(false)
+    }
+  }
 
   // Avisa solo en el momento en que la tarjeta pasa de incompleta a completa
   function alActualizar(actualizado) {
@@ -97,9 +114,20 @@ export default function ClientDetail() {
 
             <small className="d-block mt-3 opacity-75">
               {cliente.tarjetaCompleta
-                ? 'Tarjeta completa: premio listo para canjear'
+                ? 'Tarjeta completa: premio listo para cobrar'
                 : `${cliente.sellosMeta - cliente.sellosAcumulados} sellos más para su bebida gratis`}
             </small>
+
+            {cliente.tarjetaCompleta && (
+              <button
+                type="button"
+                className="btn btn-warning rounded-pill w-100 fw-semibold mt-3"
+                onClick={cobrar}
+                disabled={cobrando}
+              >
+                {cobrando ? 'Cobrando…' : 'Cobrar bebida gratis'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -129,6 +157,23 @@ export default function ClientDetail() {
             </li>
           ))}
         </ul>
+      )}
+
+      {cliente.canjes?.length > 0 && (
+        <>
+          <h3 className="h6 fw-semibold text-secondary px-3 mt-4 mb-2">Premios cobrados ({cliente.canjes.length})</h3>
+          <ul className="list-group list-group-flush">
+            {cliente.canjes.map((canje) => (
+              <li key={canje.id} className="list-group-item bg-transparent d-flex justify-content-between align-items-center px-3">
+                <div>
+                  <div>Bebida gratis</div>
+                  <small className="text-secondary">{canje.fecha}</small>
+                </div>
+                <span className="text-secondary">−${canje.monto}</span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <div className="p-3 mt-2">

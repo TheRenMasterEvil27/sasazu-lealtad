@@ -56,10 +56,15 @@ export function ClientesProvider({ children }) {
     actualizarEnLista(cliente)
     return cliente
   }
+  async function cobrarPremio(id) {
+    const cliente = await api.cobrarPremio(id)
+    actualizarEnLista(cliente)
+    return cliente
+  }
 
   const value = {
     clientes, cargando, error, recargar: cargarClientes,
-    agregarCliente, editarCliente, registrarConsumo, corregirConsumo, eliminarConsumo,
+    agregarCliente, editarCliente, registrarConsumo, corregirConsumo, eliminarConsumo, cobrarPremio,
   }
 
   return <ClientesContext.Provider value={value}>{children}</ClientesContext.Provider>

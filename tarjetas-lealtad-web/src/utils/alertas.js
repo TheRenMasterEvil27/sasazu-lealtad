@@ -12,3 +12,48 @@ export function avisarTarjetaCompleta(cliente) {
     heightAuto: false,
   })
 }
+
+// Pregunta antes de cobrar, porque no se puede deshacer desde la app
+export async function confirmarCobro(cliente) {
+  const costo = cliente.metaParaPremio * cliente.sellosMeta
+  const r = await Swal.fire({
+    icon: 'question',
+    title: '¿Cobrar el premio?',
+    text: `Se entrega una bebida gratis a ${cliente.nombre} y se descuentan $${costo} de su acumulado. Lo que haya gastado de más se conserva.`,
+    showCancelButton: true,
+    confirmButtonText: 'Sí, cobrar',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#3f6350',
+    heightAuto: false,
+  })
+  return r.isConfirmed
+}
+
+// Aviso de que ya se cobró; dice con qué arranca la tarjeta nueva
+export function avisarCobrado(cliente) {
+  const n = cliente.sellosAcumulados
+  let texto = 'Su tarjeta vuelve a empezar desde cero.'
+  if (cliente.tarjetaCompleta) texto = 'Todavía tiene otro premio listo para cobrar.'
+  else if (n > 0 || cliente.gastado > 0) {
+    texto = `Su tarjeta nueva arranca con ${n} ${n === 1 ? 'sello' : 'sellos'} y $${cliente.gastado} de avance.`
+  }
+  return Swal.fire({
+    icon: 'success',
+    title: 'Premio cobrado',
+    text: texto,
+    confirmButtonText: 'Listo',
+    confirmButtonColor: '#3f6350',
+    heightAuto: false,
+  })
+}
+
+export function avisarError(mensaje) {
+  return Swal.fire({
+    icon: 'error',
+    title: 'No se pudo cobrar',
+    text: mensaje,
+    confirmButtonText: 'Entendido',
+    confirmButtonColor: '#3f6350',
+    heightAuto: false,
+  })
+}

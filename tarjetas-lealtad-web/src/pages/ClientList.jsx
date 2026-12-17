@@ -76,7 +76,10 @@ export default function ClientList() {
                   {cliente.iniciales}
                 </div>
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                  <div className="fw-semibold">{cliente.nombre}</div>
+                  <div className="fw-semibold d-flex align-items-center gap-2">
+                    {cliente.nombre}
+                    {cliente.tarjetaCompleta && <span className="badge text-bg-warning">Premio listo</span>}
+                  </div>
                   <div className="small text-secondary mb-2">{cliente.telefono}</div>
                   <div className="progress" style={{ height: 6 }} role="progressbar" aria-valuenow={progreso} aria-valuemin={0} aria-valuemax={100}>
                     <div className="progress-bar bg-success" style={{ width: `${progreso}%` }} />

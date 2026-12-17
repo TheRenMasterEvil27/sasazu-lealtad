@@ -5,6 +5,7 @@ import { pool } from './db.js'
 import { requerirSesion } from './auth.js'
 import auth from './routes/auth.js'
 import clientes from './routes/clientes.js'
+import { REGLA } from './tarjeta.js'
 
 const app = express()
 
@@ -29,4 +30,7 @@ app.use((err, req, res, next) => {
 })
 
 const PORT = process.env.PORT || 3000
-app.listen(PORT, () => console.log(`API lista en http://localhost:${PORT}`))
+app.listen(PORT, () => {
+  console.log(`API lista en http://localhost:${PORT}`)
+  console.log(`Regla de la tarjeta: $${REGLA.montoPorSello} por sello, ${REGLA.sellosMeta} sellos para el premio`)
+})
